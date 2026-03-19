@@ -40,7 +40,8 @@ ai-readme-toolkit/
 │   └── README.md              ← 템플릿 사용법 상세
 └── scripts/
     ├── init.sh                ← create-next-app + 템플릿 + 에이전트 문서 자동화
-    └── setup-cursor.sh        ← Cursor rules/commands 자동 생성 (postinstall)
+    ├── setup-cursor.sh        ← Cursor rules/commands 자동 생성 (postinstall)
+    └── setup-claude.sh        ← Claude Code CLAUDE.md + commands 자동 생성 (postinstall)
 ```
 
 ## Tech Stack
@@ -103,7 +104,7 @@ parent/
 3. `agent/` 컨텍스트 문서 복사
 4. Feature-based 폴더 구조 생성 (`src/features/`, `src/shared/`)
 5. `tsconfig.json` path alias 설정 (`@features/*`, `@shared/*`)
-6. `pnpm install` — Cursor 설정 자동 생성 포함
+6. `pnpm install` — Cursor + Claude Code 설정 자동 생성 포함
 
 ### 수동 복사
 
@@ -114,18 +115,19 @@ cp template/eslint.config.mjs   your-project/
 cp template/.prettierrc         your-project/
 cp template/.prettierignore     your-project/
 
-# 에이전트 문서 복사 (Cursor 자동 설정에 필요)
+# 에이전트 문서 복사 (AI 설정에 필요)
 cp agent/PROJECT_CONTEXT.md     your-project/
 cp -r agent/                    your-project/agent/
 
-# setup-cursor 스크립트 복사
+# 스크립트 복사
 mkdir -p your-project/scripts
 cp scripts/setup-cursor.sh      your-project/scripts/
+cp scripts/setup-claude.sh      your-project/scripts/
 
 cd your-project && pnpm install
 ```
 
-> `agent/` 폴더가 있어야 `postinstall`에서 Cursor 설정(`.cursor/rules/`, `.cursor/commands/`)이 자동 생성됩니다.
+> `agent/` 폴더가 있어야 `postinstall`에서 Cursor 설정(`.cursor/rules/`, `.cursor/commands/`)과 Claude Code 설정(`CLAUDE.md`, `.claude/commands/`)이 자동 생성됩니다.
 
 ## How to Use
 
@@ -135,19 +137,26 @@ cd your-project && pnpm install
 
 ### AI 에이전트에게 줄 때
 
-`agent/DECISIONS.md`가 에이전트의 진입점입니다. 읽기 순서:
+`agent/` 폴더가 단일 소스입니다. 각 AI 도구는 아래 방식으로 자동 인식합니다:
+
+#### Cursor
+
+`pnpm install` 시 `setup-cursor.sh`가 자동 실행되어 `.cursor/rules/`에 규칙을 생성합니다.
+
+#### Claude Code
+
+`pnpm install` 시 `setup-claude.sh`가 자동 실행되어 다음을 생성합니다:
+
+- `CLAUDE.md` — 프로젝트 루트에 생성. Claude Code가 대화 시작 시 자동으로 읽어 컨텍스트에 포함합니다.
+- `.claude/commands/commit.md` — `/commit` 슬래시 명령어
+
+`agent/` 문서 읽기 순서 (`agent/DECISIONS.md` 참조):
 
 1. `PROJECT_CONTEXT.md` — 스택, 아키텍처, 규칙 (모든 작업의 기반)
 2. `GLOSSARY.md` — 네이밍, 케이스, 선언 방식
 3. `TASK_TEMPLATE.md` — 작업 요청 포맷
 4. `CHECKLISTS.md` — 작업 유형별 체크리스트
 5. `COMMIT.md` — 커밋 메시지 형식
-
-프로젝트 루트에 복사하면 대부분의 AI 코딩 에이전트가 자동으로 인식합니다:
-
-```bash
-cp agent/PROJECT_CONTEXT.md ./your-project/
-```
 
 ### 템플릿을 가져올 때
 
