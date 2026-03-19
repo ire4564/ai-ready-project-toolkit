@@ -16,7 +16,7 @@
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
     "prepare": "husky",
-    "postinstall": "bash scripts/setup-cursor.sh"
+    "postinstall": "bash scripts/setup-cursor.sh && bash scripts/setup-claude.sh"
   },
   "dependencies": {
     "react": "19.1.0",
